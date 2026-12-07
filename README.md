@@ -8,8 +8,8 @@ It helps you stay focused with a timer, background sounds and motivational quote
 
 ## Features
 - [ ] Study timer
-- [ ] Background sounds
-- [ ] Motivational quotes
+- [x] Background sounds (rain, cafe, white and brown noise, generated in the browser, see [SOUNDS.md](SOUNDS.md))
+- [x] Motivational quotes (rotate every 30 seconds)
 - [ ] Study with friends
 Still thinking about features
 
@@ -20,3 +20,4 @@ Still thinking about features
 1. Clone the repository:
    `git clone https://github.com/[your-username]/study-group.git`
 2. Open `index.html` in your browser.
+3. To try sounds and quotes on their own, open `sounds-quotes.html`.

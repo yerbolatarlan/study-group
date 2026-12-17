@@ -244,7 +244,7 @@ button { cursor: pointer; background: none; border: 0; }
 .seg-btn:hover { color: var(--text); }
 .seg-btn.active { background: var(--accent); color: var(--accent-ink); font-weight: 600; }
 
-input[type=text], input[type=url], input[type=search], input[type=date], input[type=number], textarea {
+input[type=text], input[type=email], input[type=password], input[type=url], input[type=search], input[type=date], input[type=number], textarea {
   height: 44px; padding: 0 14px; border-radius: 12px;
   background: rgba(0, 0, 0, .35); border: 1px solid var(--line); color: var(--text);
   outline: none; transition: border-color .2s, box-shadow .2s; width: 100%;
@@ -620,3 +620,27 @@ input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border: 0; bord
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* =========================================================
+   Accounts, friends requests, invites
+   ========================================================= */
+.is-demo .cloud-only { display: none !important; }
+.is-cloud .demo-only { display: none !important; }
+.demo-badge { margin-left: 8px; padding: 2px 8px; border-radius: 6px; background: rgba(243, 201, 122, .12); color: #f3c97a; letter-spacing: .08em; }
+.modal.locked [data-close] { display: none; }
+.link-btn { color: var(--accent); font-size: 14px; margin-right: auto; text-decoration: underline; text-underline-offset: 3px; }
+.auth-actions { align-items: center; }
+.check-row { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--muted); cursor: pointer; }
+.check-row input { width: 18px; height: 18px; accent-color: var(--accent); }
+.btn:disabled { opacity: .55; cursor: progress; }
+.requests { display: flex; flex-direction: column; gap: 8px; }
+.requests:empty { display: none; }
+.request { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 16px; background: var(--accent-soft); border: 1px solid var(--line-strong); }
+.request.out { background: var(--panel-2); border-color: var(--line); }
+.request span { flex: 1; min-width: 0; font-size: 14px; }
+.request small { color: var(--muted); }
+.request .btn { height: 36px; padding: 0 14px; }
+.invite-row { display: flex; align-items: center; gap: 10px; }
+.invite-code { flex: 1; font-size: 20px; letter-spacing: .12em; padding: 8px 12px; border-radius: 10px; background: rgba(0, 0, 0, .35); border: 1px dashed var(--line-strong); color: var(--accent); }
+.invite-row .btn { height: 40px; }
+#joinCodeForm { margin-top: 0; }

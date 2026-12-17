@@ -175,7 +175,7 @@
       <!-- GROUP -->
       <section class="view" id="view-group">
         <header class="view-head">
-          <p class="eyebrow">Group</p>
+          <p class="eyebrow">Group <span class="demo-badge demo-only" title="Connect Supabase in js/config.js for real friends and groups">demo data</span></p>
           <h1 class="title">Nobody studies <span class="muted">alone here.</span></h1>
         </header>
 
@@ -213,12 +213,24 @@
                 <div class="bar"><span id="groupGoalBar"></span></div>
                 <span class="hint" id="groupGoalText"></span>
               </div>
+              <div class="group-total" id="inviteBox" hidden>
+                <span class="stat-label">Invite code <span id="inviteVis"></span></span>
+                <div class="invite-row"><span class="invite-code mono" id="inviteCode"></span><button class="btn ghost" id="copyInvite"><span class="ic" data-icon="link"></span>Copy</button></div>
+              </div>
               <button class="btn ghost danger" id="leaveGroupBtn"><span class="ic" data-icon="logout"></span>Leave group</button>
             </div>
           </div>
         </div>
 
         <div class="tab-panel" id="tab-friends">
+          <form class="find-bar cloud-only" id="addFriendForm">
+            <div class="search">
+              <span class="ic" data-icon="user"></span>
+              <input type="text" id="friendHandle" placeholder="Add a friend by handle, e.g. aruzhan.k" maxlength="25" required />
+            </div>
+            <button class="btn" type="submit"><span class="ic" data-icon="plus"></span>Add friend</button>
+          </form>
+          <div class="requests" id="friendRequests"></div>
           <div class="friend-grid" id="friendGrid"></div>
         </div>
 
@@ -230,6 +242,11 @@
             </div>
             <button class="btn" id="createGroupBtn"><span class="ic" data-icon="plus"></span>Create group</button>
           </div>
+          <form class="custom-link cloud-only" id="joinCodeForm">
+            <span class="ic" data-icon="lock"></span>
+            <input type="text" id="joinCode" placeholder="Got an invite code? Paste it here to join a private group" maxlength="12" />
+            <button class="btn" type="submit">Join</button>
+          </form>
           <div class="find-grid" id="findGrid"></div>
         </div>
       </section>
@@ -305,6 +322,7 @@
           <div class="profile-actions">
             <button class="icon-btn" id="shareProfile" title="Copy profile text"><span class="ic" data-icon="share"></span></button>
             <button class="icon-btn" id="editProfileTop" title="Edit profile"><span class="ic" data-icon="edit"></span></button>
+            <button class="icon-btn cloud-only" id="signOutBtn" title="Sign out"><span class="ic" data-icon="logout"></span></button>
           </div>
         </div>
 
@@ -374,9 +392,12 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+  <script src="js/config.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
   <script src="js/icons.js"></script>
   <script src="js/data.js"></script>
   <script src="js/store.js"></script>
+  <script src="js/cloud.js"></script>
   <script src="js/audio.js"></script>
   <script src="js/app.js"></script>
 </body>

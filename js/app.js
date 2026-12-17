@@ -6,7 +6,7 @@
   const $$ = (sel, root) => Array.from((root || document).querySelectorAll(sel));
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-  let currentView = 'timer';
+  let currentView = 'motivation';
   let groupTab = 'groups';
   let range = 'today';
   let streamCat = 'lofi';
@@ -70,7 +70,7 @@
 
   /* ---------- navigation ---------- */
   function setView(name) {
-    if (!document.getElementById('view-' + name)) name = 'timer';
+    if (!document.getElementById('view-' + name)) name = 'motivation';
     currentView = name;
     $$('.view').forEach((v) => v.classList.toggle('active', v.id === 'view-' + name));
     const navName = name === 'create' ? 'group' : name;
@@ -470,6 +470,9 @@
     renderCreate();
   }
 
+  const GOAL_MAX_H = 168; // hours in a week
+  const GOAL_WARN_H = 80; // above this we ask if the student is sure
+
   function renderCreate() {
     $('#cEmojis').innerHTML = EMOJIS.map((e) =>
       '<button type="button" class="emoji-btn' + (e === draft.emoji ? ' active' : '') + '" data-emoji="' + e + '" aria-label="Icon ' + e + '">' + e + '</button>').join('');
@@ -477,6 +480,13 @@
     const goal = $('#cGoal');
     goal.style.setProperty('--p', ((goal.value - goal.min) / (goal.max - goal.min)) * 100 + '%');
     $('#cGoalVal').textContent = goal.value + ' hours';
+    const goalH = parseInt(goal.value, 10);
+    const warn = $('#cGoalWarn');
+    warn.hidden = goalH <= GOAL_WARN_H;
+    if (!warn.hidden) {
+      warn.textContent = 'Are you sure? ' + goalH + ' hours a week is about ' + (goalH / 7).toFixed(1) +
+        ' hours every day. Pick a goal your group can really reach.';
+    }
     $('#cNameCount').textContent = $('#cName').value.length;
     $('#cDescCount').textContent = $('#cDesc').value.length;
 
@@ -509,7 +519,7 @@
     const name = $('#cName').value.trim();
     if (!name) { toast('Give your group a name'); $('#cName').focus(); return; }
     act($('#createSubmit'), async () => {
-      const g = await SG.api.create(name, $('#cDesc').value.trim(), parseInt($('#cGoal').value, 10), draft.vis !== 'private', draft.emoji);
+      const g = await SG.api.create(name, $('#cDesc').value.trim(), Math.min(GOAL_MAX_H, Math.max(1, parseInt($('#cGoal').value, 10) || 40)), draft.vis !== 'private', draft.emoji);
       createdGroupId = g.id;
       liveSignature = '';
       $('#createStep').hidden = true;
@@ -866,7 +876,7 @@
   applyCollapse();
   renderMe();
   renderNowPlaying();
-  setView(location.hash.slice(1) || 'timer');
+  setView(location.hash.slice(1) || 'motivation');
   setInterval(loop, 1000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) loop(); });
   window.addEventListener('beforeunload', () => { SG.timer.tick(); SG.save(true); });

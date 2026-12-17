@@ -26,10 +26,10 @@
       <p class="nav-label">Menu</p>
 
       <nav class="nav" id="nav">
-        <button class="nav-item active" data-view="timer"><span class="ic" data-icon="clock"></span><span class="nav-text">Timer</span><span class="ic chev" data-icon="chevron"></span></button>
+        <button class="nav-item active" data-view="motivation"><span class="ic" data-icon="spark"></span><span class="nav-text">Motivation</span><span class="ic chev" data-icon="chevron"></span></button>
+        <button class="nav-item" data-view="timer"><span class="ic" data-icon="clock"></span><span class="nav-text">Timer</span><span class="ic chev" data-icon="chevron"></span></button>
         <button class="nav-item" data-view="sounds"><span class="ic" data-icon="headphones"></span><span class="nav-text">Sounds</span><span class="ic chev" data-icon="chevron"></span></button>
         <button class="nav-item" data-view="group"><span class="ic" data-icon="users"></span><span class="nav-text">Group</span><span class="ic chev" data-icon="chevron"></span></button>
-        <button class="nav-item" data-view="motivation"><span class="ic" data-icon="spark"></span><span class="nav-text">Motivation</span><span class="ic chev" data-icon="chevron"></span></button>
         <button class="nav-item" data-view="profile"><span class="ic" data-icon="user"></span><span class="nav-text">Profile</span><span class="ic chev" data-icon="chevron"></span></button>
       </nav>
 
@@ -67,7 +67,7 @@
     <main class="main">
 
       <!-- TIMER -->
-      <section class="view active" id="view-timer">
+      <section class="view" id="view-timer">
         <header class="view-head">
           <p class="eyebrow">Focus timer</p>
           <h1 class="title">Stay focused, <span class="muted">together.</span></h1>
@@ -250,12 +250,7 @@
       </section>
 
       <!-- MOTIVATION -->
-      <section class="view" id="view-motivation">
-        <header class="view-head">
-          <p class="eyebrow">Motivation</p>
-          <h1 class="title">Small steps, <span class="muted">every day.</span></h1>
-        </header>
-
+      <section class="view active" id="view-motivation">
         <div class="card quote-card">
           <p class="eyebrow">Quote of the day · <span id="quoteDate"></span></p>
           <blockquote class="quote" id="quoteText"></blockquote>
@@ -339,8 +334,9 @@
 
             <div class="field">
               <label for="cGoal">Weekly group goal: <b id="cGoalVal">40 hours</b></label>
-              <input type="range" id="cGoal" min="5" max="300" step="5" value="40" />
-              <span class="field-hint">Total hours all members study together in a week.</span>
+              <input type="range" id="cGoal" min="1" max="168" step="1" value="40" />
+              <span class="field-hint">Total hours all members study together in a week. Max 168 (24 h × 7 days).</span>
+              <span class="field-warn" id="cGoalWarn" hidden></span>
             </div>
 
             <div class="field cloud-only">
@@ -445,10 +441,10 @@
 
   <!-- Mobile bottom nav -->
   <nav class="bottom-nav glass" id="bottomNav">
-    <button data-view="timer" class="active"><span class="ic" data-icon="clock"></span>Timer</button>
+    <button data-view="motivation" class="active"><span class="ic" data-icon="spark"></span>Motivation</button>
+    <button data-view="timer"><span class="ic" data-icon="clock"></span>Timer</button>
     <button data-view="sounds"><span class="ic" data-icon="headphones"></span>Sounds</button>
     <button data-view="group"><span class="ic" data-icon="users"></span>Group</button>
-    <button data-view="motivation"><span class="ic" data-icon="spark"></span>Motivation</button>
     <button data-view="profile"><span class="ic" data-icon="user"></span>Profile</button>
   </nav>
 

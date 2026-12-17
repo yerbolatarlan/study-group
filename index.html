@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Study Group</title>
+  <meta name="description" content="Study on your own or with friends: focus timer, background sounds, groups and daily motivation." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%236ED3BE'/%3E%3Cpath d='M9 22V10l7 5 7-5v12' stroke='%2304120e' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+</head>
+<body>
+  <div class="bg-glow" aria-hidden="true"></div>
+
+  <div class="app" id="app">
+    <!-- Sidebar -->
+    <aside class="sidebar glass" id="sidebar">
+      <div class="window-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 17V8l6 4.5L18 8v9"/></svg></div>
+        <span class="brand-name">Study Group</span>
+      </div>
+
+      <div class="divider"></div>
+      <p class="nav-label">Menu</p>
+
+      <nav class="nav" id="nav">
+        <button class="nav-item active" data-view="timer"><span class="ic" data-icon="clock"></span><span class="nav-text">Timer</span><span class="ic chev" data-icon="chevron"></span></button>
+        <button class="nav-item" data-view="sounds"><span class="ic" data-icon="headphones"></span><span class="nav-text">Sounds</span><span class="ic chev" data-icon="chevron"></span></button>
+        <button class="nav-item" data-view="group"><span class="ic" data-icon="users"></span><span class="nav-text">Group</span><span class="ic chev" data-icon="chevron"></span></button>
+        <button class="nav-item" data-view="motivation"><span class="ic" data-icon="spark"></span><span class="nav-text">Motivation</span><span class="ic chev" data-icon="chevron"></span></button>
+        <button class="nav-item" data-view="profile"><span class="ic" data-icon="user"></span><span class="nav-text">Profile</span><span class="ic chev" data-icon="chevron"></span></button>
+      </nav>
+
+      <div class="divider"></div>
+
+      <!-- Mini player (Spotify reference) -->
+      <div class="mini-player" id="miniPlayer">
+        <div class="mini-cover" id="miniCover"><span class="ic" data-icon="wave"></span></div>
+        <div class="mini-meta">
+          <span class="mini-title" id="miniTitle">Nothing playing</span>
+          <span class="mini-sub" id="miniSub">Pick a sound</span>
+        </div>
+        <button class="icon-btn" id="miniToggle" title="Stop all sounds"><span class="ic" data-icon="stop"></span></button>
+      </div>
+
+      <div class="mini-timer" id="miniTimer">
+        <span class="dot" id="miniDot"></span>
+        <span class="mono" id="miniTime">00:00:00</span>
+        <button class="icon-btn" id="miniTimerToggle" title="Start / pause"><span class="ic" data-icon="play"></span></button>
+      </div>
+
+      <div class="sidebar-foot">
+        <button class="me" id="meButton">
+          <span class="avatar sm" id="meAvatar"></span>
+          <span class="me-meta">
+            <span class="me-name" id="meName">You</span>
+            <span class="me-sub" id="meSub">Studying solo</span>
+          </span>
+        </button>
+        <button class="icon-btn collapse" id="collapseBtn" title="Collapse sidebar"><span class="ic" data-icon="sidebar"></span></button>
+      </div>
+    </aside>
+
+    <!-- Main -->
+    <main class="main">
+
+      <!-- TIMER -->
+      <section class="view active" id="view-timer">
+        <header class="view-head">
+          <p class="eyebrow">Focus timer</p>
+          <h1 class="title">Stay focused, <span class="muted">together.</span></h1>
+        </header>
+
+        <div class="grid timer-grid">
+          <div class="card timer-card">
+            <div class="seg" id="modeSeg">
+              <button class="seg-btn active" data-mode="stopwatch">Stopwatch</button>
+              <button class="seg-btn" data-mode="pomodoro">Pomodoro</button>
+            </div>
+
+            <div class="ring-wrap">
+              <svg class="ring" viewBox="0 0 220 220" aria-hidden="true">
+                <circle class="ring-track" cx="110" cy="110" r="100" />
+                <circle class="ring-fill" id="ringFill" cx="110" cy="110" r="100" />
+              </svg>
+              <div class="ring-center">
+                <span class="phase" id="phaseLabel">Session</span>
+                <span class="big-time mono" id="bigTime">00:00:00</span>
+                <span class="ring-sub" id="ringSub">0% of daily goal</span>
+              </div>
+            </div>
+
+            <div class="timer-controls">
+              <button class="btn ghost" id="resetBtn" title="Finish session"><span class="ic" data-icon="flag"></span>Finish</button>
+              <button class="play-btn" id="playBtn" aria-label="Start"><span class="ic" data-icon="play"></span></button>
+              <button class="btn ghost" id="skipBtn" title="Skip phase" hidden><span class="ic" data-icon="skip"></span>Skip</button>
+              <button class="btn ghost" id="goalBtn" title="Daily goal"><span class="ic" data-icon="target"></span><span id="goalBtnText">4h goal</span></button>
+            </div>
+          </div>
+
+          <div class="stack">
+            <div class="card stat-row">
+              <div class="stat"><span class="stat-label">Today</span><span class="stat-value mono" id="statToday">0h 00m</span></div>
+              <div class="stat"><span class="stat-label">This week</span><span class="stat-value mono" id="statWeek">0h 00m</span></div>
+              <div class="stat"><span class="stat-label">Streak</span><span class="stat-value mono" id="statStreak">0 days</span></div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <p class="eyebrow">Studying with</p>
+                  <h3 class="card-title" id="liveGroupName">Your group</h3>
+                </div>
+                <span class="pill live"><span class="dot on"></span><span id="liveCount">0</span> studying</span>
+              </div>
+              <div class="member-grid" id="liveGrid"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SOUNDS -->
+      <section class="view" id="view-sounds">
+        <header class="view-head">
+          <p class="eyebrow">Background sounds</p>
+          <h1 class="title">Sound for <span class="muted">deep work.</span></h1>
+        </header>
+
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <p class="eyebrow">Generated in your browser</p>
+              <h3 class="card-title">Noise mixer</h3>
+            </div>
+            <span class="hint">Works offline · mix them together</span>
+          </div>
+          <div class="noise-grid" id="noiseGrid"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <p class="eyebrow">Streams</p>
+              <h3 class="card-title">Lofi &amp; nature</h3>
+            </div>
+            <div class="seg" id="streamSeg">
+              <button class="seg-btn active" data-cat="lofi">Lofi</button>
+              <button class="seg-btn" data-cat="nature">Nature</button>
+            </div>
+          </div>
+
+          <div class="stream-layout">
+            <div class="player-shell" id="playerShell">
+              <div class="player-empty" id="playerEmpty">
+                <span class="ic xl" data-icon="headphones"></span>
+                <p>Choose a stream to start listening</p>
+              </div>
+              <div id="ytFrameHost"></div>
+            </div>
+            <div class="stream-list" id="streamList"></div>
+          </div>
+
+          <form class="custom-link" id="customLinkForm">
+            <span class="ic" data-icon="link"></span>
+            <input type="url" id="customLink" placeholder="Paste any YouTube link to play it here" />
+            <button class="btn" type="submit">Play</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- GROUP -->
+      <section class="view" id="view-group">
+        <header class="view-head">
+          <p class="eyebrow">Group</p>
+          <h1 class="title">Nobody studies <span class="muted">alone here.</span></h1>
+        </header>
+
+        <div class="tabs" id="groupTabs">
+          <button class="tab active" data-tab="groups">Your groups</button>
+          <button class="tab" data-tab="friends">Friends</button>
+          <button class="tab" data-tab="find">Find a group</button>
+        </div>
+
+        <div class="tab-panel active" id="tab-groups">
+          <div class="group-chips" id="groupChips"></div>
+          <div class="grid group-grid">
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <p class="eyebrow" id="groupMeta">Leaderboard</p>
+                  <h3 class="card-title" id="groupTitle">Group</h3>
+                </div>
+                <div class="seg" id="rangeSeg">
+                  <button class="seg-btn active" data-range="today">Today</button>
+                  <button class="seg-btn" data-range="week">This week</button>
+                </div>
+              </div>
+              <ol class="leaderboard" id="leaderboard"></ol>
+            </div>
+            <div class="card group-side">
+              <p class="eyebrow">About</p>
+              <p class="group-desc" id="groupDesc"></p>
+              <div class="group-total">
+                <span class="stat-label">Group total this week</span>
+                <span class="stat-value mono" id="groupWeekTotal">0h</span>
+              </div>
+              <div class="group-total">
+                <span class="stat-label">Group goal</span>
+                <div class="bar"><span id="groupGoalBar"></span></div>
+                <span class="hint" id="groupGoalText"></span>
+              </div>
+              <button class="btn ghost danger" id="leaveGroupBtn"><span class="ic" data-icon="logout"></span>Leave group</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="tab-panel" id="tab-friends">
+          <div class="friend-grid" id="friendGrid"></div>
+        </div>
+
+        <div class="tab-panel" id="tab-find">
+          <div class="find-bar">
+            <div class="search">
+              <span class="ic" data-icon="search"></span>
+              <input type="search" id="groupSearch" placeholder="Search groups: IELTS, SAT, medicine…" />
+            </div>
+            <button class="btn" id="createGroupBtn"><span class="ic" data-icon="plus"></span>Create group</button>
+          </div>
+          <div class="find-grid" id="findGrid"></div>
+        </div>
+      </section>
+
+      <!-- MOTIVATION -->
+      <section class="view" id="view-motivation">
+        <header class="view-head">
+          <p class="eyebrow">Motivation</p>
+          <h1 class="title">Small steps, <span class="muted">every day.</span></h1>
+        </header>
+
+        <div class="card quote-card">
+          <p class="eyebrow">Quote of the day · <span id="quoteDate"></span></p>
+          <blockquote class="quote" id="quoteText"></blockquote>
+          <div class="quote-foot">
+            <span class="quote-author" id="quoteAuthor"></span>
+            <button class="btn ghost" id="nextQuote"><span class="ic" data-icon="refresh"></span>Another one</button>
+          </div>
+        </div>
+
+        <div class="grid motiv-grid">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <p class="eyebrow">Your goals</p>
+                <h3 class="card-title"><span id="goalsDone">0</span> of <span id="goalsTotal">0</span> done</h3>
+              </div>
+            </div>
+            <form class="goal-form" id="goalForm">
+              <input type="text" id="goalInput" placeholder="e.g. Finish chapter 5 of biology" maxlength="120" required />
+              <input type="date" id="goalDate" title="Deadline (optional)" />
+              <button class="btn" type="submit"><span class="ic" data-icon="plus"></span>Add</button>
+            </form>
+            <ul class="goal-list" id="goalList"></ul>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <p class="eyebrow">Your journey</p>
+                <h3 class="card-title">Last 7 days</h3>
+              </div>
+              <span class="hint" id="weekAvg"></span>
+            </div>
+            <div class="bars" id="weekBars"></div>
+            <div class="heat-head">
+              <p class="eyebrow">Last 16 weeks</p>
+              <div class="heat-legend"><span>less</span><i class="l0"></i><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i><span>more</span></div>
+            </div>
+            <div class="heatmap" id="heatmap"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <p class="eyebrow">Milestones</p>
+              <h3 class="card-title">Your path so far</h3>
+            </div>
+            <span class="hint" id="totalAll"></span>
+          </div>
+          <div class="milestones" id="milestones"></div>
+        </div>
+      </section>
+
+      <!-- PROFILE -->
+      <section class="view" id="view-profile">
+        <div class="profile-top">
+          <div>
+            <h1 class="profile-name"><span id="pName">You</span> <span class="dot on big"></span></h1>
+            <p class="profile-joined" id="pJoined">joined today</p>
+          </div>
+          <div class="profile-actions">
+            <button class="icon-btn" id="shareProfile" title="Copy profile text"><span class="ic" data-icon="share"></span></button>
+            <button class="icon-btn" id="editProfileTop" title="Edit profile"><span class="ic" data-icon="edit"></span></button>
+          </div>
+        </div>
+
+        <div class="profile-row">
+          <div class="avatar-frame"><span class="avatar xl" id="pAvatar"></span></div>
+          <div class="card info-card">
+            <button class="icon-btn edit-corner" data-edit title="Edit"><span class="ic" data-icon="edit"></span></button>
+            <p><b>studying</b> <span id="pStudying"></span></p>
+            <p><b>school</b> <span id="pSchool"></span></p>
+            <p><b>daily goal</b> <span id="pGoal"></span></p>
+            <p><b>handle</b> <span id="pHandle"></span></p>
+          </div>
+        </div>
+
+        <div class="card">
+          <button class="icon-btn edit-corner" data-edit title="Edit"><span class="ic" data-icon="edit"></span></button>
+          <p class="card-label">about me</p>
+          <p class="about" id="pBio"></p>
+        </div>
+
+        <div class="card">
+          <p class="card-label">study time</p>
+          <div class="stat-row flat">
+            <div class="stat"><span class="stat-label">Today</span><span class="stat-value mono" id="pToday">0h</span></div>
+            <div class="stat"><span class="stat-label">This week</span><span class="stat-value mono" id="pWeek">0h</span></div>
+            <div class="stat"><span class="stat-label">This month</span><span class="stat-value mono" id="pMonth">0h</span></div>
+            <div class="stat"><span class="stat-label">All time</span><span class="stat-value mono" id="pAll">0h</span></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <button class="icon-btn edit-corner" data-edit title="Edit"><span class="ic" data-icon="edit"></span></button>
+          <p class="card-label">currently</p>
+          <div class="chips" id="pChips"></div>
+          <div class="listening">
+            <span class="card-label inline">listening</span>
+            <div class="listen-pill" id="pListening">
+              <div class="mini-cover"><span class="ic" data-icon="wave"></span></div>
+              <div class="mini-meta"><span class="mini-title">Nothing playing</span><span class="mini-sub">Sounds tab</span></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Mobile bottom nav -->
+  <nav class="bottom-nav glass" id="bottomNav">
+    <button data-view="timer" class="active"><span class="ic" data-icon="clock"></span>Timer</button>
+    <button data-view="sounds"><span class="ic" data-icon="headphones"></span>Sounds</button>
+    <button data-view="group"><span class="ic" data-icon="users"></span>Group</button>
+    <button data-view="motivation"><span class="ic" data-icon="spark"></span>Motivation</button>
+    <button data-view="profile"><span class="ic" data-icon="user"></span>Profile</button>
+  </nav>
+
+  <!-- Modal -->
+  <div class="modal" id="modal" hidden>
+    <div class="modal-backdrop" data-close></div>
+    <div class="modal-box glass" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-head">
+        <h3 id="modalTitle"></h3>
+        <button class="icon-btn" data-close title="Close"><span class="ic" data-icon="close"></span></button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/icons.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

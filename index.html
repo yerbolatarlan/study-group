@@ -17,8 +17,6 @@
   <div class="app" id="app">
     <!-- Sidebar -->
     <aside class="sidebar glass" id="sidebar">
-      <div class="window-dots" aria-hidden="true"><span></span><span></span><span></span></div>
-
       <div class="brand">
         <div class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 17V8l6 4.5L18 8v9"/></svg></div>
         <span class="brand-name">Study Group</span>
@@ -312,12 +310,88 @@
         </div>
       </section>
 
+      <!-- CREATE GROUP (own page) -->
+      <section class="view" id="view-create">
+        <header class="view-head">
+          <button class="back-link" id="createBack"><span class="ic" data-icon="chevron"></span>Back to groups</button>
+          <p class="eyebrow">New group</p>
+          <h1 class="title">Build your <span class="muted">study crew.</span></h1>
+        </header>
+
+        <div class="grid create-grid" id="createStep">
+          <form class="card form create-form" id="createForm" novalidate>
+            <div class="field">
+              <label for="cName">Group name</label>
+              <input type="text" id="cName" maxlength="40" placeholder="e.g. Physics Olympiad 2027" required />
+              <span class="field-hint"><span id="cNameCount">0</span>/40</span>
+            </div>
+
+            <div class="field">
+              <label>Icon</label>
+              <div class="emoji-grid" id="cEmojis"></div>
+            </div>
+
+            <div class="field">
+              <label for="cDesc">Description</label>
+              <textarea id="cDesc" rows="3" maxlength="200" placeholder="What do you study, and how often do you meet?"></textarea>
+              <span class="field-hint"><span id="cDescCount">0</span>/200</span>
+            </div>
+
+            <div class="field">
+              <label for="cGoal">Weekly group goal: <b id="cGoalVal">40 hours</b></label>
+              <input type="range" id="cGoal" min="5" max="300" step="5" value="40" />
+              <span class="field-hint">Total hours all members study together in a week.</span>
+            </div>
+
+            <div class="field cloud-only">
+              <label>Who can join</label>
+              <div class="visibility" id="cVisibility">
+                <button type="button" class="vis-opt active" data-vis="public">
+                  <span class="ic" data-icon="globe"></span>
+                  <span><b>Public</b><small>Anyone can find it in "Find a group"</small></span>
+                </button>
+                <button type="button" class="vis-opt" data-vis="private">
+                  <span class="ic" data-icon="lock"></span>
+                  <span><b>Private</b><small>Only people with the invite code</small></span>
+                </button>
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <button type="button" class="btn ghost" id="createCancel">Cancel</button>
+              <button type="submit" class="btn" id="createSubmit"><span class="ic" data-icon="plus"></span>Create group</button>
+            </div>
+          </form>
+
+          <div class="stack">
+            <p class="eyebrow">Preview</p>
+            <div class="card find-card preview-card" id="cPreview"></div>
+            <p class="hint">This is how your group will look to other people.</p>
+          </div>
+        </div>
+
+        <div class="card created" id="createdStep" hidden>
+          <div class="created-emoji" id="createdEmoji"></div>
+          <h2 class="title" id="createdName"></h2>
+          <p class="hint" id="createdText"></p>
+          <div class="invite-row created-invite cloud-only">
+            <span class="invite-code mono" id="createdCode"></span>
+            <button class="btn ghost" id="createdCopy"><span class="ic" data-icon="link"></span>Copy invite</button>
+          </div>
+          <div class="form-actions created-actions">
+            <button class="btn ghost" id="createdAnother">Create another</button>
+            <button class="btn" id="createdOpen">Open group</button>
+          </div>
+        </div>
+      </section>
+
       <!-- PROFILE -->
       <section class="view" id="view-profile">
         <div class="profile-top">
           <div>
             <h1 class="profile-name"><span id="pName">You</span> <span class="dot on big"></span></h1>
             <p class="profile-joined" id="pJoined">joined today</p>
+            <p class="guest-note" id="guestNote" hidden>Guest account: saved in this browser only</p>
           </div>
           <div class="profile-actions">
             <button class="icon-btn" id="shareProfile" title="Copy profile text"><span class="ic" data-icon="share"></span></button>

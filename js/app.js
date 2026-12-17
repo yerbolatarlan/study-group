@@ -73,7 +73,8 @@
     if (!document.getElementById('view-' + name)) name = 'timer';
     currentView = name;
     $$('.view').forEach((v) => v.classList.toggle('active', v.id === 'view-' + name));
-    $$('[data-view]').forEach((b) => b.classList.toggle('active', b.dataset.view === name));
+    const navName = name === 'create' ? 'group' : name;
+    $$('[data-view]').forEach((b) => b.classList.toggle('active', b.dataset.view === navName));
     if (location.hash !== '#' + name) history.replaceState(null, '', '#' + name);
     window.scrollTo({ top: 0 });
     renderView(name);
@@ -84,6 +85,7 @@
     if (name === 'group') renderGroup();
     if (name === 'motivation') renderMotivation();
     if (name === 'profile') renderProfile();
+    if (name === 'create') resetCreate();
   }
   $$('[data-view]').forEach((b) => b.addEventListener('click', () => setView(b.dataset.view)));
   window.addEventListener('hashchange', () => setView(location.hash.slice(1)));
@@ -326,8 +328,9 @@
     if (!joined.length) {
       $('#groupChips').innerHTML = '';
       $('.group-grid', panel).hidden = true;
-      if (!$('#noGroups')) panel.insertAdjacentHTML('beforeend', '<div class="card empty" id="noGroups">You are not in any group yet.<br><br><button class="btn" id="goFind">Find a group</button></div>');
+      if (!$('#noGroups')) panel.insertAdjacentHTML('beforeend', '<div class="card empty" id="noGroups">You are not in any group yet.<br><br><button class="btn ghost" id="goFind">Find a group</button> <button class="btn" id="goCreate">Create your own</button></div>');
       $('#goFind').onclick = () => { groupTab = 'find'; renderGroup(); };
+      $('#goCreate').onclick = () => setView('create');
       return;
     }
     if ($('#noGroups')) $('#noGroups').remove();
@@ -335,7 +338,8 @@
     if (!joined.some((g) => g.id === S.activeGroup)) S.activeGroup = joined[0].id;
 
     $('#groupChips').innerHTML = joined.map((g) =>
-      '<button class="group-chip' + (g.id === S.activeGroup ? ' active' : '') + '" data-group="' + g.id + '">' + g.emoji + ' ' + esc(g.name) + '</button>').join('');
+      '<button class="group-chip' + (g.id === S.activeGroup ? ' active' : '') + '" data-group="' + g.id + '">' + g.emoji + ' ' + esc(g.name) + '</button>').join('') +
+      '<button class="group-chip add-group-chip" data-newgroup>+ New group</button>';
     renderLeaderboard();
   }
 
@@ -373,6 +377,7 @@
   }
 
   $('#groupChips').addEventListener('click', (e) => {
+    if (e.target.closest('[data-newgroup]')) { setView('create'); return; }
     const b = e.target.closest('[data-group]');
     if (b) { S.activeGroup = b.dataset.group; SG.save(); renderMyGroups(); liveSignature = ''; }
   });
@@ -448,26 +453,77 @@
     if (j) act(j, async () => { await SG.api.join(j.dataset.join); liveSignature = ''; toast('Joined ' + SG.api.group(j.dataset.join).name); groupTab = 'groups'; renderGroup(); });
     if (o) { S.activeGroup = o.dataset.open; SG.save(); groupTab = 'groups'; renderGroup(); }
   });
-  $('#createGroupBtn').addEventListener('click', () => {
-    openModal('Create a group',
-      '<form class="form" id="cgForm">' +
-        '<div class="field"><label>Name</label><input type="text" id="cgName" maxlength="40" required placeholder="e.g. Physics Olympiad 2027"></div>' +
-        '<div class="field"><label>Description</label><textarea id="cgDesc" rows="3" maxlength="200" placeholder="What do you study and how often?"></textarea></div>' +
-        '<div class="field"><label>Weekly group goal (hours)</label><input type="number" id="cgGoal" min="1" max="1000" value="40"></div>' +
-        (SG.cloud.enabled ? '<label class="check-row"><input type="checkbox" id="cgPrivate"> Private: only people with the invite code can join</label>' : '') +
-        '<div class="form-actions"><button type="button" class="btn ghost" data-close>Cancel</button><button class="btn" type="submit">Create</button></div>' +
-      '</form>',
-      (root) => {
-        $('#cgForm', root).addEventListener('submit', (e) => {
-          e.preventDefault();
-          const priv = $('#cgPrivate', root);
-          act(e.submitter, async () => {
-            const g = await SG.api.create($('#cgName', root).value.trim(), $('#cgDesc', root).value.trim(), parseInt($('#cgGoal', root).value, 10), !(priv && priv.checked));
-            closeModal(); liveSignature = ''; groupTab = 'groups'; renderGroup();
-            toast(SG.cloud.enabled ? 'Created ' + g.name + '. Share the invite code with friends.' : 'Created ' + g.name + ' (demo mode: only you are in it).');
-          });
-        });
-      });
+  $('#createGroupBtn').addEventListener('click', () => setView('create'));
+
+  /* =========================================================
+     CREATE GROUP (own page)
+     ========================================================= */
+  const EMOJIS = ['\u2728', '\uD83D\uDCDA', '\uD83C\uDFAF', '\uD83D\uDD25', '\uD83E\uDDE0', '\uD83D\uDE80', '\uD83C\uDF19', '\u23F3', '\uD83E\uDDEA', '\uD83E\uDDEE', '\uD83C\uDF0D', '\uD83D\uDCBB', '\uD83E\uDE7A', '\uD83C\uDFA8', '\uD83C\uDFB5', '\uD83C\uDFC6'];
+  const draft = { emoji: EMOJIS[0], vis: 'public' };
+  let createdGroupId = null;
+
+  function resetCreate() {
+    $('#createForm').reset();
+    draft.emoji = EMOJIS[0]; draft.vis = 'public';
+    $('#createStep').hidden = false;
+    $('#createdStep').hidden = true;
+    renderCreate();
+  }
+
+  function renderCreate() {
+    $('#cEmojis').innerHTML = EMOJIS.map((e) =>
+      '<button type="button" class="emoji-btn' + (e === draft.emoji ? ' active' : '') + '" data-emoji="' + e + '" aria-label="Icon ' + e + '">' + e + '</button>').join('');
+    $$('#cVisibility .vis-opt').forEach((b) => b.classList.toggle('active', b.dataset.vis === draft.vis));
+    const goal = $('#cGoal');
+    goal.style.setProperty('--p', ((goal.value - goal.min) / (goal.max - goal.min)) * 100 + '%');
+    $('#cGoalVal').textContent = goal.value + ' hours';
+    $('#cNameCount').textContent = $('#cName').value.length;
+    $('#cDescCount').textContent = $('#cDesc').value.length;
+
+    const meP = SG.api.person('me');
+    const name = $('#cName').value.trim() || 'Your group name';
+    const desc = $('#cDesc').value.trim() || 'Your description will appear here.';
+    const priv = SG.cloud.enabled && draft.vis === 'private';
+    $('#cPreview').innerHTML =
+      '<div class="find-top"><div class="group-emoji">' + draft.emoji + '</div><div><h3 class="card-title" style="margin:0">' + esc(name) + '</h3>' +
+      '<div class="find-meta">1 member · ' + (priv ? 'private' : 'public') + ' · goal ' + goal.value + 'h/week</div></div></div>' +
+      '<p class="group-desc">' + esc(desc) + '</p>' +
+      '<div class="find-foot"><div class="avatars">' + avatar(meP) + '</div><span class="btn">' + (priv ? 'Invite only' : 'Join') + '</span></div>';
+  }
+
+  $('#createForm').addEventListener('input', renderCreate);
+  $('#cEmojis').addEventListener('click', (e) => { const b = e.target.closest('[data-emoji]'); if (b) { draft.emoji = b.dataset.emoji; renderCreate(); } });
+  $('#cVisibility').addEventListener('click', (e) => { const b = e.target.closest('[data-vis]'); if (b) { draft.vis = b.dataset.vis; renderCreate(); } });
+  $('#createBack').addEventListener('click', () => setView('group'));
+  $('#createCancel').addEventListener('click', () => setView('group'));
+  $('#createdAnother').addEventListener('click', resetCreate);
+  $('#createdOpen').addEventListener('click', () => {
+    S.activeGroup = createdGroupId; SG.save(); groupTab = 'groups'; setView('group');
+  });
+  $('#createdCopy').addEventListener('click', async () => {
+    const code = $('#createdCode').textContent;
+    try { await navigator.clipboard.writeText(code); toast('Invite code copied: ' + code); } catch (e) { toast('Invite code: ' + code); }
+  });
+  $('#createForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const name = $('#cName').value.trim();
+    if (!name) { toast('Give your group a name'); $('#cName').focus(); return; }
+    act($('#createSubmit'), async () => {
+      const g = await SG.api.create(name, $('#cDesc').value.trim(), parseInt($('#cGoal').value, 10), draft.vis !== 'private', draft.emoji);
+      createdGroupId = g.id;
+      liveSignature = '';
+      $('#createStep').hidden = true;
+      $('#createdStep').hidden = false;
+      $('#createdEmoji').textContent = g.emoji;
+      $('#createdName').textContent = g.name + ' is ready';
+      $('#createdText').textContent = !SG.cloud.enabled
+        ? 'Demo mode: only you are in this group.'
+        : g.public
+          ? 'Friends can find it in "Find a group", or join right away with this code:'
+          : 'It is private. Send this code to friends so they can join:';
+      $('#createdCode').textContent = g.inviteCode || '';
+      window.scrollTo({ top: 0 });
+    });
   });
 
   $('#addFriendForm').addEventListener('submit', (e) => {
@@ -705,12 +761,16 @@
     });
   }
 
+  // Cyrillic (Russian + Kazakh) to Latin, for handle suggestions.
+  const TR = { а: 'a', ә: 'a', б: 'b', в: 'v', г: 'g', ғ: 'g', д: 'd', е: 'e', ё: 'e', ж: 'zh', з: 'z', и: 'i', й: 'y', к: 'k', қ: 'q', л: 'l', м: 'm', н: 'n', ң: 'n', о: 'o', ө: 'o', п: 'p', р: 'r', с: 's', т: 't', у: 'u', ұ: 'u', ү: 'u', ф: 'f', х: 'h', һ: 'h', ц: 'ts', ч: 'ch', ш: 'sh', щ: 'sh', ы: 'y', і: 'i', э: 'e', ю: 'yu', я: 'ya' };
+  const translit = (str) => str.replace(/[\u0400-\u04FF]/g, (c) => (TR[c] != null ? TR[c] : ''));
+
   function openProfileEditor(first) {
     const p = S.profile;
     let newAvatar = p.avatar;
     openModal(first ? 'Welcome! Set up your profile' : 'Edit profile',
       '<form class="form" id="peForm">' +
-        (first ? '<p class="hint">This stays in your browser for now. You can change it any time.</p>' : '') +
+        (first ? '<p class="hint">' + (SG.cloud.enabled ? 'You are in as a guest, no password needed. Pick a name, and a handle friends can find you by.' : 'This stays in your browser for now. You can change it any time.') + '</p>' : '') +
         '<div class="avatar-edit"><span class="avatar" id="peAvatar"></span>' +
           '<div style="display:flex;gap:8px;flex-wrap:wrap"><label class="btn ghost file-btn"><span class="ic" data-icon="upload"></span>Upload photo<input type="file" id="peFile" accept="image/*"></label>' +
           '<button type="button" class="btn ghost" id="peRemove">Remove</button></div></div>' +
@@ -730,6 +790,17 @@
         const preview = () => paintAvatar($('#peAvatar', root), { name: $('#peName', root).value || 'You', avatar: newAvatar, hue: p.hue });
         preview();
         $('#peName', root).addEventListener('input', preview);
+        if (SG.cloud.enabled && !p.handle) {
+          const h = $('#peHandle', root);
+          const suffix = String(Math.floor(Math.random() * 900) + 100);
+          let touched = false;
+          h.addEventListener('input', () => { touched = true; });
+          $('#peName', root).addEventListener('input', (e) => {
+            if (touched) return;
+            const base = translit(e.target.value.toLowerCase()).normalize('NFKD').replace(/[^a-z0-9]+/g, '').slice(0, 18);
+            h.value = base ? base + suffix : '';
+          });
+        }
         $('#peFile', root).addEventListener('change', async (e) => {
           const f = e.target.files[0];
           if (!f) return;
@@ -837,12 +908,14 @@
   }
 
   function afterSignIn(res) {
+    document.body.classList.toggle('is-guest', SG.cloud.isGuest());
+    $('#guestNote').hidden = !SG.cloud.isGuest();
     closeModal();
     liveSignature = '';
     renderMe();
     renderView(currentView);
     if (res.isNew) setTimeout(() => openProfileEditor(true), 200);
-    else toast('Signed in as ' + (S.profile.name || 'you'));
+    else if (!SG.cloud.isGuest()) toast('Signed in as ' + (S.profile.name || 'you'));
   }
 
   $('#signOutBtn').addEventListener('click', () => act($('#signOutBtn'), async () => {
@@ -857,17 +930,33 @@
     else if (currentView === 'timer') renderLiveGrid(false);
   });
 
-  if (SG.cloud.enabled) {
-    SG.cloud.init().then((res) => {
-      if (!res.signedIn) openAuth('signup');
-      else afterSignIn(res);
-    }).catch((e) => {
-      console.error(e);
-      toast('Could not reach the server: ' + e.message);
-      openAuth('signin', 'Could not reach the server. Check your internet and try again.');
-    });
-  } else {
-    if (SG.cloud.loadError) setTimeout(() => toast(SG.cloud.loadError), 600);
+  function startDemo(reason) {
+    document.body.classList.remove('is-cloud', 'is-guest');
+    document.body.classList.add('is-demo');
+    if (reason) setTimeout(() => toast(reason), 600);
+    liveSignature = '';
+    renderView(currentView);
     if (!S.profile.name) setTimeout(() => openProfileEditor(true), 400);
+  }
+
+  // Email + password sign-in is switched off for now: everyone enters as a guest.
+  // To bring it back, call openAuth('signup') instead of SG.cloud.signInGuest() below.
+  const USE_GUEST_ACCESS = true;
+
+  if (SG.cloud.enabled) {
+    SG.cloud.init()
+      .then((res) => {
+        if (res.signedIn) return res;
+        return USE_GUEST_ACCESS ? SG.cloud.signInGuest() : (openAuth('signup'), null);
+      })
+      .then((res) => { if (res) afterSignIn(res); })
+      .catch((e) => {
+        console.error(e);
+        SG.cloud.disable();
+        const off = /anonymous/i.test(e.message);
+        startDemo(off ? 'Guest access is not enabled on the server yet. Showing demo mode.' : 'Could not reach the server. Showing demo mode.');
+      });
+  } else {
+    startDemo(SG.cloud.loadError);
   }
 })();

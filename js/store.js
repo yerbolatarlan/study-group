@@ -267,11 +267,11 @@ window.SG = window.SG || {};
       if (state.activeGroup === id) state.activeGroup = state.joined[0] || null;
       SG.save(true);
     },
-    create(name, desc, goalH) {
-      const g = { id: 'c' + Date.now().toString(36), name, desc, emoji: '\u2728', members: [], goalH: goalH || 40, public: true, custom: true };
+    create(name, desc, goalH, isPublic, emoji) {
+      const g = { id: 'c' + Date.now().toString(36), name, desc, emoji: emoji || '\u2728', members: [], goalH: goalH || 40, public: true, custom: true };
       state.customGroups.push(g);
       this.join(g.id);
-      return g;
+      return this.group(g.id);
     },
   };
 })();

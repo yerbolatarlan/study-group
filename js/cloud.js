@@ -220,6 +220,20 @@ window.SG = window.SG || {};
       return { signedIn: true, isNew };
     },
 
+    // Guest access: a real account without email or password (Supabase anonymous sign-in).
+    async signInGuest() {
+      check(await sb.auth.signInAnonymously());
+      return this.init();
+    },
+    isGuest() { return !!(user && user.is_anonymous); },
+
+    // Go back to demo mode (used when guest sign-in is not enabled on the project).
+    disable() {
+      stopLoops();
+      Object.assign(SG.api, demoApi);
+      SG.cloud.enabled = false;
+    },
+
     async signIn(email, password) {
       check(await sb.auth.signInWithPassword({ email, password }));
       return this.init();
@@ -301,6 +315,7 @@ window.SG = window.SG || {};
   }
 
   /* ---------- replace the demo API ---------- */
+  const demoApi = Object.assign({}, SG.api);
   const demoMe = SG.api.person.bind(SG.api);
   Object.assign(SG.api, {
     person(id, now) {
@@ -337,9 +352,9 @@ window.SG = window.SG || {};
       SG.save(true);
       await refresh();
     },
-    async create(name, desc, goalH, isPublic) {
+    async create(name, desc, goalH, isPublic, emoji) {
       const g = check(await sb.from('groups').insert({
-        name, description: desc || '', goal_h: goalH || 40, is_public: isPublic !== false, owner: user.id,
+        name, description: desc || '', goal_h: goalH || 40, is_public: isPublic !== false, owner: user.id, emoji: emoji || '\u2728',
       }).select().single());
       S.activeGroup = g.id; SG.save(true);
       await refresh();

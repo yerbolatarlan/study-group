@@ -6,10 +6,10 @@
 ## Features
 - [x] **Timer**: stopwatch or Pomodoro, daily goal ring, today / week / streak. Keeps running after a page reload. Space starts and pauses.
 - [x] **Sounds**: white, pink and brown noise generated in the browser (mixable, works offline), plus lofi and nature streams from YouTube, or any YouTube link you paste.
-- [x] **Group**: your groups with a live "studying now" grid and a today / week leaderboard, friends with their profiles, find / join / create a group.
+- [x] **Group**: your groups with a live "studying now" grid and a today / week leaderboard, friends with their profiles, find / join a group, and a separate page to create a group (icon, goal, public or private, live preview, invite code).
 - [x] **Motivation**: quote of the day, your goals with deadlines, last 7 days chart, 16-week heatmap, milestones.
 - [x] **Profile**: avatar upload, name, handle, about me, "currently" tags, study time, what you are listening to.
-- [x] **Accounts** (Supabase): sign up with email, friends by handle with requests, public groups and private groups with invite codes, live "studying now" status, study time synced between devices.
+- [x] **Accounts** (Supabase): guest access for now (no email or password), friends by handle with requests, public groups and private groups with invite codes, live "studying now" status, study time synced between devices.
 
 ## Tech stack
 Plain HTML, CSS and JavaScript. No build step, no frameworks.
@@ -34,7 +34,10 @@ js/app.js     the five views and navigation
    Never put the `service_role` key there.
 4. Optional, for easier testing: **Authentication > Sign In / Providers > Email**, turn off **Confirm email**.
    If you keep it on, new users must click the link in their email before they can sign in.
-5. Open `index.html`. You will see the sign-up screen.
+5. **Guest access** (on for now): **Authentication > Sign In / Providers**, turn on **Allow anonymous sign-ins**.
+   Visitors get an account without email or password. It lives in their browser: clearing site data loses it.
+   If this is off, the site falls back to demo mode. Email sign-in can come back later (`USE_GUEST_ACCESS` in `js/app.js`).
+6. Open `index.html`.
 
 How it works:
 - Your study time is kept in the browser and uploaded every 30 seconds. Each day only grows on the server, so two devices never double-count.
